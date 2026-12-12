@@ -133,7 +133,7 @@ pub fn run() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Phòng quay",
+        "Phòng quay · V3",
         options,
         Box::new(|cc| {
             configure(&cc.egui_ctx);

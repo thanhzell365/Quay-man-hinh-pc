@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [[bin]]
-name = "phong-quay-ltv-v2"
+name = "phong-quay-ltv-v3"
 path = "src/main.rs"
 
 [target.'cfg(windows)'.dependencies]
