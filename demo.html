@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng quay · Bản demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#202820;font:16px/1.5 "Segoe UI",sans-serif}main,header{max-width:1100px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d2d8cd}b.logo{font-size:21px}.icon{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#20382f;color:#d2f589;margin-right:10px}.badge,small{font-size:13px}.badge{background:#e6eadf;border-radius:20px;padding:5px 12px}h1{font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.045em;margin:10px 0}h2{font-size:18px;margin:0 0 14px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:#506551}p{color:#526052;margin:8px 0 20px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.card{background:white;border:1px solid #d8ded3;border-radius:20px;padding:22px}.preview{position:relative;min-height:290px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 25% 100%,#4a7560,transparent 65%),linear-gradient(125deg,#182c27,#345448);border-radius:14px;color:white}.frame{border:1px dashed #c4dda5;border-radius:8px;padding:20px;text-align:center;width:88%;height:75%;display:grid;place-content:center;transition:.25s}.frame strong{font-size:24px}.frame small{color:#cfdfd3}fieldset{border:0;margin:0 0 18px;padding:0}legend,label{font-weight:600;font-size:14px}legend{margin-bottom:6px}.modes{display:flex;gap:6px}.modes button,select{flex:1;border:1px solid #cbd4c8;background:#fafbf8;color:#20382f;border-radius:9px;padding:9px;font:inherit}button{cursor:pointer}.modes [aria-pressed=true]{background:#20382f;color:white}select{display:block;width:100%;margin:5px 0 14px}.toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 0}input{accent-color:#326641;width:20px;height:20px}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.action{background:#cff18a;border:0;border-radius:12px;padding:14px 20px;color:#1a311e;font:700 16px "Segoe UI",sans-serif}.timer{font:600 23px Consolas,monospace}.status{display:block;color:#526052}button:disabled,select:disabled{cursor:default;opacity:.65}@media(max-width:750px){.grid{grid-template-columns:1fr}.preview{min-height:210px}main,header{padding:16px}}
+</style>
+<header><b class="logo"><span class="icon">◉</span>Phòng quay</b><span class="badge">Demo giao diện</span></header>
+<main><div class="eyebrow">KHÔNG GIAN GHI HÌNH</div><h1>Chuẩn bị ghi hình</h1><p>Chọn khung hình và nguồn tiếng trước khi bắt đầu.</p>
+<div class="grid"><section class="card"><h2>Xem trước</h2><div class="preview"><div class="frame" id="frame"><small>KHUNG HÌNH MINH HỌA</small><strong id="caption">Toàn màn hình</strong></div></div><p><small>Bản demo không truy cập màn hình, micro hay âm thanh máy tính.</small></p></section>
+<section class="card"><h2>Thiết lập phiên quay</h2><fieldset id="settings"><legend>Mục đích</legend><div class="modes"><button aria-pressed="true" id="meeting">Cuộc họp</button><button aria-pressed="false" id="tutorial">Hướng dẫn</button></div>
+<label for="scope">Khung hình</label><select id="scope"><option>Toàn màn hình</option><option>Một cửa sổ</option><option>Vùng kéo chọn</option></select>
+<label class="toggle">Tiếng máy tính<input type="checkbox" checked id="systemSound"></label><label for="source">Nguồn tiếng</label><select id="source"><option>Zoom / Google Meet</option><option>Toàn bộ âm thanh máy tính</option></select>
+<label class="toggle">Micro của tôi<input type="checkbox" checked></label><label class="toggle" id="cursorRow" hidden>Hiện con trỏ chuột<input type="checkbox" checked></label></fieldset></section></div>
+<section class="card bar"><div><span class="timer" id="timer">00:00:00</span><small role="status" class="status" id="status">Sẵn sàng thử</small></div><button class="action" id="record">● Bắt đầu quay thử</button></section></main>
+<script>
+const get=id=>document.getElementById(id);
+function mode(tutorial){
+  get('meeting').setAttribute('aria-pressed',String(!tutorial));
+  get('tutorial').setAttribute('aria-pressed',String(tutorial));
+  get('source').selectedIndex=tutorial?1:0;
+  get('cursorRow').style.display=tutorial?'flex':'none';
+}
+mode(false);
+get('meeting').onclick=()=>mode(false);
+get('tutorial').onclick=()=>mode(true);
+get('scope').onchange=()=>{
+  const scope=get('scope');
+  get('caption').textContent=scope.value;
+  get('frame').style.width=['88%','72%','56%'][scope.selectedIndex];
+};
+get('systemSound').onchange=()=>get('source').disabled=!get('systemSound').checked;
+let interval=null;
+get('record').onclick=()=>{
+  const starting=interval===null;
+  get('settings').disabled=starting;
+  get('record').textContent=starting?'■ Dừng quay thử':'● Bắt đầu quay thử';
+  get('status').textContent=starting?'Đang mô phỏng ghi hình':'Đã dừng mô phỏng · Không tạo video';
+  if(starting){
+    const start=Date.now();
+    const tick=()=>{
+      const seconds=Math.floor((Date.now()-start)/1000);
+      get('timer').textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+    };
+    tick();
+    interval=setInterval(tick,250);
+  }else{
+    clearInterval(interval);
+    interval=null;
+  }
+};
+</script></html>

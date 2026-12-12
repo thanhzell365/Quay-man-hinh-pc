@@ -1,0 +1,18 @@
+/target/
+/dist/
+/m0-quay-that*/
+/QuayManHinh-Demo.exe
+
+# Local recordings and screenshots
+*.mp4
+*.mkv
+*.mov
+*.bmp
+
+# Local secrets and signing material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx

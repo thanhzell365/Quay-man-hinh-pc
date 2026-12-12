@@ -1,0 +1,12 @@
+[package]
+name = "quay-man-hinh-m0"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "phong-quay-ltv-v2"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "=0.32.3", default-features = false, features = ["default_fonts", "glow"] }
