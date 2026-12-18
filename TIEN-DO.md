@@ -188,3 +188,13 @@ Các lệnh kiểm tra môi trường gồm `rustc -vV`, `cargo --version`, `ffm
 
 - Thêm chọn 4 góc (trên trái/phải, dưới trái/phải) bên cạnh kiểu viền camera. Vị trí dùng chung cho xem trước, MP4 và BMP; mặc định dưới phải. Không di chuyển tự do bằng kéo, chỉ chọn một trong bốn góc.
 - `cargo test --offline -- --test-threads=1`: 48 đạt, 4 ignored. Release GUI build qua; v2.6 portable mở phản hồi và đóng bình thường. Chưa bật thiết bị camera thật để nghiệm thu.
+
+### v3.1.0 · tìm và lưu lại video đã hoàn tất
+
+- Thanh ghi hiện **Đang hoàn tất video…**, rồi giữ kết quả **Đã lưu video** kèm tên tệp, vị trí và các nút **Xem video**, **Mở vị trí video**, **Lưu bản sao…**. Kết quả trước vẫn hiện khi bắt đầu phiên mới. Explorer chọn đúng MP4 còn tồn tại. Các nút báo rõ khi tệp không còn hoặc Windows chưa có ứng dụng mặc định để xem MP4.
+- Thư viện có **Làm mới**, hộp chọn thư mục Windows, ngày giờ sửa, tên, dung lượng, bộ lọc và **Tải thêm video**. Thư mục đang duyệt độc lập với thiết lập ghi và danh sách phục hồi. Danh sách nhận MP4 nằm trực tiếp trong thư mục và đầu ra ghép/phục hồi từ các phiên, bỏ qua đoạn ghi của phiên.
+- Hộp **Lưu bản sao…** báo khi hủy và hỏi trước khi thay thế tệp đích. Luồng nền kiểm tra đường dẫn và định danh tệp, ghi tệp tạm rồi mới chuyển thành MP4 đích. Phép thử xác nhận bảo toàn video gốc kể cả khi đích là tên khác trỏ cùng tệp. Giữ nguyên bộ ghi và xuất video.
+- Test trước sửa tái hiện thư viện chỉ thấy 20/23 mục và bỏ sót MP4 trực tiếp. Codex chạy sau sửa đạt **54**, có **4** test bỏ qua mặc định. Lượt nghiệm thu chạy lại: **53 đạt, 1 lỗi, 4 bỏ qua**; test encoder `production_encoder_exports_a_single_1080p_frame_without_audio` lỗi Finalize `0xC00D4A44`, sau đó chạy riêng đạt. Chưa xác định nguyên nhân lỗi không ổn định của bộ mã hóa; không sửa bộ ghi ngoài phạm vi.
+- Checkout thực tế có bản V3 và binary `phong-quay-ltv-v3`, nên bản tính năng mới dùng **3.1.0** cho Cargo, tiêu đề và gói phát hành; không dùng bản v2.7.0 do Codex tạo lúc đầu làm bản bàn giao.
+- Còn cần thử trực tiếp trên Windows với MP4 mẫu: xem video, Explorer chọn đúng tệp, hộp chọn thư mục, hủy và xác nhận ghi đè trong luồng lưu bản sao. Không mở camera/micro, quay màn hình hay sửa video thật trong lượt này. Tra cứu hướng dẫn UI và rà checklist thành công ở lượt nghiệm thu.
+- Nghiệm thu cuối v3.1.0: `cargo test --offline ui:: -- --test-threads=1` **11/11 đạt**; `cargo rustc --release --bin phong-quay-ltv-v3 --offline -- -C link-arg=-mwindows` qua. Gói `dist\PhongQuay-LTV-v3.1.0.exe` và `.zip` tạo mới, ZIP một EXE có SHA-256 khớp bản chạy. GUI mở có tiêu đề v3.1.0, phản hồi và đóng bình thường bằng CloseMainWindow sau khi khởi tạo xong. Không khẳng định các nút/hộp thoại đã nghiệm thu thao tác thật.

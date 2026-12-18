@@ -21,6 +21,7 @@ use crate::region::{Region, fit_preview, normalized_point};
 mod audio;
 mod recording;
 mod screenshot;
+mod video_files;
 use audio::AudioControls;
 use recording::Recording;
 
@@ -111,18 +112,16 @@ fn exclude_recording_overlay() -> Result<Option<()>, String> {
 }
 
 fn open_path(path: &Path) -> Result<(), String> {
-    let path = path.to_string_lossy();
-    let shell_path = if let Some(unc) = path.strip_prefix(r"\\?\UNC\") {
-        format!(r"\\{unc}")
-    } else {
-        path.strip_prefix(r"\\?\").unwrap_or(&path).to_owned()
-    };
-    let file: Vec<_> = shell_path.encode_utf16().chain([0]).collect();
-    let status = unsafe { ShellExecuteW(std::ptr::null_mut(), null(), file.as_ptr(), null(), null(), 1) };
+    let status = shell_open(path);
     if status <= 32 {
         return Err(format!("Windows không mở được đường dẫn (mã {status})"));
     }
     Ok(())
+}
+
+fn shell_open(path: &Path) -> isize {
+    let file = video_files::shell_path(path);
+    unsafe { ShellExecuteW(std::ptr::null_mut(), null(), file.as_ptr(), null(), null(), 1) }
 }
 
 pub fn run() -> eframe::Result {
@@ -133,7 +132,7 @@ pub fn run() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Phòng quay · V3",
+        concat!("Phòng quay · v", env!("CARGO_PKG_VERSION")),
         options,
         Box::new(|cc| {
             configure(&cc.egui_ctx);
@@ -670,6 +669,7 @@ impl Studio {
             self.overlay_wait_deadline = Some(deadline);
             self.countdown = Some(deadline);
         }
+        self.recording.show_saved(ui);
         start
     }
 
@@ -1297,7 +1297,8 @@ impl eframe::App for Studio {
                     let size = vec2(34.0, 34.0 * LOGO_SIZE[1] as f32 / LOGO_SIZE[0] as f32);
                     ui.image((self.logo.id(), size));
                     ui.vertical(|ui| {
-                        ui.label(RichText::new("Phòng quay").size(17.0).strong().color(INK));
+                        ui.label(RichText::new(concat!("Phòng quay · v", env!("CARGO_PKG_VERSION")))
+                            .size(17.0).strong().color(INK));
                         ui.label(RichText::new("Trường TH Lương Thế Vinh").small().color(MUTED));
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

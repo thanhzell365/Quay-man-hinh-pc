@@ -333,7 +333,7 @@ fn segment_entries(folder: &Path) -> io::Result<Vec<SegmentEntry>> {
     Ok(entries)
 }
 
-fn segment_name(name: &str) -> Option<(u64, bool)> {
+pub(crate) fn segment_name(name: &str) -> Option<(u64, bool)> {
     let name = name.strip_prefix("segment-")?;
     let partial = name.ends_with(".partial");
     let name = name.strip_suffix(".partial").unwrap_or(name).strip_suffix(".mp4")?;
@@ -368,7 +368,7 @@ fn session_path(folder: &Path) -> io::Result<PathBuf> {
     Ok(parent.join(name))
 }
 
-fn valid_component(name: &str) -> bool {
+pub(crate) fn valid_component(name: &str) -> bool {
     if name.is_empty() || name.ends_with(['.', ' '])
         || name.chars().any(|ch| ch < ' ' || "<>:\"/\\|?*".contains(ch))
     {
@@ -422,6 +422,10 @@ fn rename(source: &Path, destination: &Path, flags: u32) -> io::Result<()> {
         return Err(at_path(destination, io::Error::last_os_error()));
     }
     Ok(())
+}
+
+pub(crate) fn publish_copy(temporary: &Path, destination: &Path, replace: bool) -> io::Result<()> {
+    rename(temporary, destination, if replace { MOVEFILE_REPLACE_EXISTING } else { 0 })
 }
 
 fn invalid_data(path: &Path, message: &str) -> io::Error {
